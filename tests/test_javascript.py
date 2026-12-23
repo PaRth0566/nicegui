@@ -76,6 +76,20 @@ def test_async_javascript(screen: Screen, comment: str):
     screen.should_contain('42')
 
 
+def test_javascript_with_syntax_error_at_runtime_runs_once(screen: Screen):
+    @ui.page('/')
+    def page():
+        ui.page_title('Runs:')
+        ui.button('run', on_click=lambda: ui.run_javascript('document.title += "I"; JSON.parse("no JSON")'))
+
+    screen.allowed_js_errors.append('is not valid JSON')
+    screen.open('/')
+    screen.click('run')
+    screen.wait_for_js('document.title', 'Runs:I')
+    screen.wait(0.2)
+    assert screen.selenium.title == 'Runs:I'
+
+
 def test_simultaneous_async_javascript(screen: Screen):
     @ui.page('/')
     def page():

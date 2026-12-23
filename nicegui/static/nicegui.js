@@ -340,9 +340,10 @@ function renderRecursively(elements, id, propsContext) {
 }
 
 function runJavascript(code, request_id) {
-  new Promise((resolve) => resolve(eval(code)))
+  let niceguiCodeHasStarted = false; // tells an invalid script from e.g. a failing JSON.parse, after which it must not run again
+  new Promise((resolve) => resolve(eval(`void (niceguiCodeHasStarted = true);${code}`)))
     .catch((reason) => {
-      if (reason instanceof SyntaxError) return eval(`(async() => {${code}\n})()`); // newline ends a trailing comment
+      if (reason instanceof SyntaxError && !niceguiCodeHasStarted) return eval(`(async() => {${code}\n})()`); // newline ends a trailing comment
       else throw reason;
     })
     .then((result) => {
